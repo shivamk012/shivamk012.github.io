@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Name | Developer</title>
+<meta name="claude:search" content="A personal website styled like a classic profile card. A white 860px container sits on a light grey page. A teal profile panel shows a rotating photo, name, bio and label/value info list. A raised tab bar switches between Profile, Resume and Contact, with staggered skill dots. Placeholder text is meant to be replaced.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800&display=swap">
+<style>
+:root{
+  --page:#e8e8e8; --teal:#0c5e7d; --bar:#ededed; --line:#ebebeb; --gray:#b9b9b9;
+  --text:#444; --muted:#999; --black:#222; --chip:#666;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{overflow-y:scroll}
+body{margin:0;background:var(--page);color:var(--text);font:400 14px/1.5 "Open Sans",Arial,sans-serif}
+a{color:inherit}
+h1,h2,h3,h4,h5,h6{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.transition{transition:all .5s ease}
+
+/* ---------- card ---------- */
+#container{width:860px;margin:30px auto 20px}
+#content{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.27),0 0 40px rgba(0,0,0,.06) inset}
+header{height:60px;margin-bottom:20px;overflow:hidden}
+.socialicons{float:right;margin-top:18px;display:flex;gap:2px}
+.socialicons li a,.socialicons .socials-text{display:block;background:var(--black);color:#fff;font-size:13px;font-weight:600;padding:8px 10px;line-height:16px;text-decoration:none;min-width:34px;text-align:center}
+.socialicons li a:hover{background:#e8e8e8;color:var(--teal)}
+.socialicons .socials-text{font-weight:400;padding:8px 14px}
+
+/* ---------- profile ---------- */
+#profile{background:var(--teal);overflow:hidden;background-image:linear-gradient(to top,rgba(0,0,0,.18),rgba(0,0,0,0) 40%);background-repeat:no-repeat}
+.about{float:left;margin:30px 0 0 20px;width:490px;color:#fff}
+.photo-inner{float:left;width:192px;height:212px;padding:12px 0 0 20px;position:relative}
+.photo-inner .slide{position:absolute;top:12px;left:20px;width:153px;height:186px;background:#fff;opacity:0;animation:crossfade 8s infinite}
+.photo-inner .slide:nth-child(2){animation-delay:4s}
+.photo-inner .slide span{position:absolute;inset:0;display:grid;place-items:center;font:800 2.4rem "Open Sans",sans-serif;color:var(--teal)}
+.photo-inner .slide:nth-child(1) span{background:linear-gradient(135deg,#3d8aa8,#0c5e7d)}
+.photo-inner .slide:nth-child(2) span{background:linear-gradient(135deg,#7fb6c9,#2f7896)}
+.photo-inner .slide span{color:#fff}
+@keyframes crossfade{0%{opacity:0}8%{opacity:1}42%{opacity:1}50%,100%{opacity:0}}
+.about h1{clear:none;font-weight:800;font-size:34px;line-height:38px;margin-top:8px;text-transform:uppercase}
+.about h3{margin-top:6px;font-size:16px;font-weight:600;line-height:18px;opacity:.95}
+.about p{margin-top:15px;font-size:14px;line-height:20px;font-weight:400}
+.personal-info{float:left;margin:30px 0 0 10px;width:310px;min-height:230px;padding:20px 0 0 20px;background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,.35)) no-repeat left top/1px 100%;color:#fff}
+.personal-info li{font-size:14px;margin-bottom:10px;overflow:hidden}
+.personal-info label{float:left;padding:4px 7px;font-weight:600;border-radius:3px;background:rgba(0,0,0,.18)}
+.personal-info span{float:left;margin-left:10px;padding-top:4px;font-weight:300;overflow-wrap:anywhere}
+.personal-info a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+
+/* ---------- tab bar ---------- */
+.menu{height:100px;background:var(--bar);position:relative;width:100%;margin:0;padding:0}
+.tabs{position:absolute;left:0;right:0;width:100%;top:-14px;height:116px;display:flex;justify-content:center;z-index:100}
+.tabs li{height:116px}
+.tabs button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:115px;height:116px;padding-top:28px;text-align:center;font-size:15px;font-weight:300;color:var(--gray);transition:color .3s ease,margin-top .2s ease,background .3s ease}
+.tabs button svg{display:block;margin:0 auto 6px;width:44px;height:44px;fill:currentColor}
+.tabs button:hover{color:var(--teal);margin-top:-7px}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--teal);box-shadow:0 -1px 0 rgba(0,0,0,.04);margin-top:0;border-radius:4px 4px 0 0}
+.tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+
+/* ---------- sections (slide-in like easytabs) ---------- */
+.panel{display:none;padding:40px 20px;overflow:hidden}
+.panel.on{display:block;animation:slideDown .6s ease both}
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+/* ---------- resume ---------- */
+.timeline-section{float:left;width:490px;padding-right:60px}
+.skills-section{float:left;width:270px}
+.main-heading{position:relative;margin:0 2px 20px 0;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;line-height:16px;color:#333;clear:both}
+.main-heading::after{content:"";position:absolute;left:0;bottom:-1px;width:40px;height:1px;background:var(--teal)}
+.timeline{margin-bottom:30px}
+.timeline li{margin-bottom:20px}
+.timelineUnit{border-left:1px solid var(--teal);padding-left:15px;color:#444;font-size:13px;line-height:17px}
+.timelineUnit h4{font-size:15px;line-height:24px;color:#444;font-weight:600}
+.timelineDate{float:right;margin-left:10px;padding:2px 6px;font-size:14px;font-weight:400;color:var(--teal)}
+.timelineUnit h5{font-size:13px;line-height:18px;color:var(--muted);font-weight:400}
+.timelineUnit p{margin-top:5px;font-size:12px;line-height:17px;color:#666}
+.skills{margin-bottom:25px;overflow:hidden}
+.skills li{margin-bottom:15px;overflow:hidden}
+.skills h4{float:left;width:140px;font-size:15px;color:#444;font-weight:400}
+.rating{float:left;width:123px;height:14px;display:flex;gap:1px}
+.rating span{width:12px;height:12px;border:2px solid #eee;border-radius:50%;background:#757575;opacity:.3}
+.rating span.on{opacity:1;animation:fillIn .4s ease both}
+@keyframes fillIn{from{opacity:.3;transform:scale(.6)}to{opacity:1;transform:none}}
+.download{display:block;clear:both;width:250px;margin:20px 0 0 -20px;padding:10px;text-align:center;font-size:14px;font-weight:300;line-height:20px;color:#f7f7f7;background:#8c8c8c;border-radius:0 4px 4px 0;text-decoration:none;transition:background .5s ease}
+.download:hover{background:var(--teal)}
+
+/* ---------- contact ---------- */
+.contact-info{float:left;width:250px;padding:0 20px}
+.contact-info ul{float:left;border-left:1px solid var(--teal);padding-left:18px}
+.contact-info li{font-size:13px;line-height:20px;color:#666;margin-bottom:6px}
+.contact-info a{color:var(--teal)}
+.contact-note{float:left;width:530px;padding:0 20px;font-size:14px;color:#666}
+.contact-note p{margin-bottom:12px}
+
+/* ---------- footer ---------- */
+footer{height:20px;margin-top:20px}
+.copyright{padding-left:6px;color:#333;font-size:12px}
+.clear{clear:both}
+
+/* ---------- responsive ---------- */
+@media only screen and (max-width:767px){
+  #container{width:470px}
+  .socialicons .socials-text{display:none}
+  .about{float:none;width:420px;margin:30px auto 0;text-align:center}
+  .photo-inner{float:none;margin:0 auto}
+  .about h1{font-size:30px}
+  .about h3{font-size:14px}
+  .personal-info{float:none;width:420px;margin:0 auto;padding:10px 0 20px}
+  .personal-info span{width:280px}
+  .menu{padding:0}
+  .timeline-section{float:none;width:auto;padding-right:0}
+  .skills-section{float:none;width:auto}
+  .contact-info,.contact-note{float:none;width:auto;padding:0 20px}
+}
+@media only screen and (max-width:479px){
+  #container{width:300px;margin-top:10px}
+  .socialicons{display:none}
+  .about{width:280px}
+  .about h1{font-size:26px;line-height:30px}
+  .personal-info{width:280px}
+  .personal-info span{width:200px}
+  .menu{width:100%;padding:0}
+  .tabs{left:0;right:0;width:100%;justify-content:space-around}
+  .tabs button{width:75px;font-size:13px}
+  .tabs button svg{width:34px;height:34px}
+  .panel{padding:20px 12px}
+    .download{width:100%;margin-left:0;border-radius:4px}
+}
+@media print{
+  .socialicons,.tabs,.menu{display:none!important}
+  #container{width:auto}
+  #content,#profile{box-shadow:none}
+  .panel{display:none}
+  .panel.print{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<section id="container">
+  <header>
+    <ul class="socialicons" aria-label="Social profiles">
+      <li><span class="socials-text">Social Profiles</span></li>
+      <li><a class="transition" href="https://github.com/your-username" target="_blank" rel="noopener" aria-label="GitHub">GH</a></li>
+      <li><a class="transition" href="https://www.linkedin.com/in/your-username" target="_blank" rel="noopener" aria-label="LinkedIn">in</a></li>
+      <li><a class="transition" href="https://x.com/your-username" target="_blank" rel="noopener" aria-label="X">X</a></li>
+      <li><a class="transition" href="mailto:you@example.com" aria-label="Email">@</a></li>
+    </ul>
+  </header>
+
+  <div id="content">
+    <!-- PROFILE -->
+    <div id="profile" class="panel on" role="tabpanel" aria-labelledby="t-profile">
+      <div class="about">
+        <div class="photo-inner" aria-label="Profile photo placeholder">
+          <!-- To use a real photo: <div class="slide"><img src="you.jpg" alt="Your Name"></div> -->
+          <div class="slide"><span>YN</span></div>
+          <div class="slide"><span>DV</span></div>
+        </div>
+        <h1>Shivam Koolwal</h1>
+        <h3>Developer | Builder | Writer</h3>
+        <p>A short bio about what you build and what you care about. Replace this with a few lines about your work, your interests and what you are looking for next.</p>
+      </div>
+
+      <ul class="personal-info">
+        <li><label>Email</label><span><a href="mailto:shivamkoolwal20@gmail.com">shivamkoolwal20@gmail.com</a></span></li>
+        <li><label>GitHub</label><span><a href="https://github.com/shivamk012" target="_blank" rel="noopener">@shivamk012</a></span></li>
+        <li><label>LinkedIn</label><span><a href="https://www.linkedin.com/in/shivam-koolwal-0007611b8/" target="_blank" rel="noopener">@shivamk012</a></span></li>
+      </ul>
+      <div class="clear"></div>
+    </div>
+
+    <!-- TAB BAR -->
+    <nav class="menu" aria-label="Sections">
+      <ul class="tabs" role="tablist">
+        <li><button role="tab" id="t-profile" data-view="profile" aria-selected="true" aria-controls="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.6"/><path d="M3 22c0-5.2 4-8.6 9-8.6s9 3.4 9 8.6z"/></svg>Profile</button></li>
+        <li><button role="tab" id="t-resume" data-view="resume" aria-selected="false" aria-controls="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h10l5 5v15H5z M8 11h9v1.8H8z M8 15h9v1.8H8z M8 19h6v1.8H8z"/></svg>Resume</button></li>
+        <li><button role="tab" id="t-contact" data-view="contact" aria-selected="false" aria-controls="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1 5h22v14H1z M3.4 7.2 12 13.6l8.6-6.4V9.6L12 16 3.4 9.6z"/></svg>Contact</button></li>
+      </ul>
+    </nav>
+
+    <!-- RESUME -->
+    <div id="resume" class="panel" role="tabpanel" aria-labelledby="t-resume">
+      <div class="timeline-section">
+        <h3 class="main-heading">Employment</h3>
+        <ul class="timeline">
+          <li><div class="timelineUnit">
+            <h4>Company Name<span class="timelineDate">20XX - Present</span></h4>
+            <h5>Role Title</h5>
+            <p>One or two lines on what you built and the result, for example the service you owned and how it improved.</p>
+          </div></li>
+          <li><div class="timelineUnit">
+            <h4>Previous Company<span class="timelineDate">20XX - 20XX</span></h4>
+            <h5>Earlier Role</h5>
+            <p>Describe the work, the team and the outcome in a sentence or two.</p>
+          </div></li>
+        </ul>
+
+        <h3 class="main-heading">Education</h3>
+        <ul class="timeline">
+          <li><div class="timelineUnit">
+            <h4>Degree - Grade<span class="timelineDate">20XX - 20XX</span></h4>
+            <h5>Major, University Name</h5>
+          </div></li>
+        </ul>
+      </div>
+
+      <div class="skills-section">
+        <h3 class="main-heading">Programming Languages</h3>
+        <ul class="skills">
+          <li><h4>Language A</h4><div class="rating" data-rat="7"></div></li>
+          <li><h4>Language B</h4><div class="rating" data-rat="6"></div></li>
+          <li><h4>Language C</h4><div class="rating" data-rat="5"></div></li>
+        </ul>
+        <h3 class="main-heading">Frameworks</h3>
+        <ul class="skills">
+          <li><h4>Framework A</h4><div class="rating" data-rat="6"></div></li>
+          <li><h4>Framework B</h4><div class="rating" data-rat="5"></div></li>
+        </ul>
+        <h3 class="main-heading">Tools</h3>
+        <ul class="skills">
+          <li><h4>Git</h4><div class="rating" data-rat="7"></div></li>
+          <li><h4>Docker</h4><div class="rating" data-rat="5"></div></li>
+        </ul>
+      </div>
+      <div class="clear"></div>
+      <a class="download" href="#" aria-disabled="true">Download resume as PDF</a>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="contact" class="panel" role="tabpanel" aria-labelledby="t-contact">
+      <div class="contact-note">
+        <h3 class="main-heading">Let's keep in touch</h3>
+        <p>Add a short note about what you are open to, such as collaborations, talks or job opportunities.</p>
+      </div>
+      <div class="contact-info">
+        <h3 class="main-heading"><span>Contact info</span></h3>
+        <ul>
+          <li>Location: City, Country</li>
+          <li>Email: <a href="mailto:shivamkoolwal20@gmail.com">shivamkoolwal20@gmail.com</a></li>
+          <li>Phone: +91 9876543210</li>
+          <li>Website: www.shivamkoolwal.com</li>
+        </ul>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="copyright">#build #code #learn #share</div>
+  </footer>
+</section>
+
+<script>
+(function(){
+  var views=["profile","resume","contact"];
+
+  // Tabs: move the raised tab, slide in the matching panel
+  function show(v){
+    if(views.indexOf(v)<0) v="profile";
+    views.forEach(function(n){
+      var panel=document.getElementById(n);
+      var tab=document.getElementById("t-"+n);
+      var on=n===v;
+      panel.classList.toggle("on",on);
+      tab.setAttribute("aria-selected",String(on));
+      tab.tabIndex=on?0:-1;
+    });
+  }
+  document.querySelectorAll("[data-view]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-view");
+      if(history.replaceState) history.replaceState(null,"","#"+v); else location.hash=v;
+      show(v);
+    });
+  });
+  window.addEventListener("hashchange",function(){show(location.hash.slice(1));});
+  show(location.hash.slice(1));
+
+  // Skill dots: fill `data-rat` dots out of 7, staggered
+  document.querySelectorAll(".rating").forEach(function(r){
+    var n=parseInt(r.getAttribute("data-rat"),10)||0;
+    for(var i=0;i<7;i++){
+      var s=document.createElement("span");
+      if(i<n){ s.className="on"; s.style.animationDelay=(i*80)+"ms"; }
+      r.appendChild(s);
+    }
+  });
+
+  // Keyboard: left/right moves between tabs
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  tabs.forEach(function(t,i){
+    t.addEventListener("keydown",function(e){
+      if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
+      var j=(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+      tabs[j].focus(); tabs[j].click();
+    });
+  });
+})();
+</script>
+</body>
+</html>
