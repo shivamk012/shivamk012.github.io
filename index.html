@@ -31,8 +31,8 @@ header{height:60px;margin-bottom:20px;overflow:hidden}
 .socialicons .socials-text{font-weight:400;padding:8px 14px}
 
 /* ---------- profile ---------- */
-#profile{background:var(--teal);overflow:hidden;background-image:linear-gradient(to top,rgba(0,0,0,.18),rgba(0,0,0,0) 40%);background-repeat:no-repeat}
-.about{float:left;margin:30px 0 0 20px;width:490px;color:#fff}
+#profile{background:var(--teal);overflow:hidden;align-items:flex-start;justify-content:flex-start;background-image:linear-gradient(to top,rgba(0,0,0,.18),rgba(0,0,0,0) 40%);background-repeat:no-repeat}
+.about{display:flow-root;flex:0 0 490px;margin:30px 0 0 20px;color:#fff}
 .photo-inner{float:left;width:192px;height:212px;padding:12px 0 0 20px;position:relative}
 .photo-inner .slide{position:absolute;top:12px;left:20px;width:153px;height:186px;background:#fff;opacity:0;animation:crossfade 8s infinite}
 .photo-inner .slide:nth-child(2){animation-delay:4s}
@@ -44,7 +44,7 @@ header{height:60px;margin-bottom:20px;overflow:hidden}
 .about h1{clear:none;font-weight:800;font-size:34px;line-height:38px;margin-top:8px;text-transform:uppercase}
 .about h3{margin-top:6px;font-size:16px;font-weight:600;line-height:18px;opacity:.95}
 .about p{margin-top:15px;font-size:14px;line-height:20px;font-weight:400}
-.personal-info{float:left;margin:30px 0 0 10px;width:310px;min-height:230px;padding:20px 0 0 20px;background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,.35)) no-repeat left top/1px 100%;color:#fff}
+.personal-info{flex:0 0 310px;margin:30px 0 0 10px;min-height:230px;padding:20px 0 0 20px;background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,.35)) no-repeat left top/1px 100%;color:#fff}
 .personal-info li{font-size:14px;margin-bottom:10px;overflow:hidden}
 .personal-info label{float:left;padding:4px 7px;font-weight:600;border-radius:3px;background:rgba(0,0,0,.18)}
 .personal-info span{float:left;margin-left:10px;padding-top:4px;font-weight:300;overflow-wrap:anywhere}
@@ -61,9 +61,18 @@ header{height:60px;margin-bottom:20px;overflow:hidden}
 .tabs button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 
 /* ---------- sections (slide-in like easytabs) ---------- */
-.panel{display:none;padding:40px 20px;overflow:hidden}
-.panel.on{display:block;animation:slideDown .6s ease both}
-@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.panel{--py:40px;display:none;padding:var(--py) 20px;overflow:hidden}
+.panel.on{display:block;animation:accordionOpen .5s ease-in-out}
+.panel.leaving{display:block;overflow:hidden;pointer-events:none;animation:accordionClose 1.5s ease-in-out forwards}
+#profile.on,#profile.leaving{display:flex}
+@keyframes accordionOpen{
+  from{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+  to{max-height:var(--h);opacity:1;padding-top:var(--py);padding-bottom:var(--py)}
+}
+@keyframes accordionClose{
+  from{max-height:var(--h);opacity:1;padding-top:var(--py);padding-bottom:var(--py)}
+  to{max-height:0;opacity:0;padding-top:0;padding-bottom:0}
+}
 
 /* ---------- resume ---------- */
 .timeline-section{float:left;width:490px;padding-right:60px}
@@ -104,11 +113,12 @@ footer{height:20px;margin-top:20px}
 @media only screen and (max-width:767px){
   #container{width:470px}
   .socialicons .socials-text{display:none}
-  .about{float:none;width:420px;margin:30px auto 0;text-align:center}
+  #profile{flex-direction:column;align-items:stretch}
+  .about{flex:none;width:420px;margin:30px auto 0;text-align:center}
   .photo-inner{float:none;margin:0 auto}
   .about h1{font-size:30px}
   .about h3{font-size:14px}
-  .personal-info{float:none;width:420px;margin:0 auto;padding:10px 0 20px}
+  .personal-info{flex:none;width:420px;margin:0 auto;padding:10px 0 20px}
   .personal-info span{width:280px}
   .menu{padding:0}
   .timeline-section{float:none;width:auto;padding-right:0}
@@ -121,12 +131,13 @@ footer{height:20px;margin-top:20px}
   .about{width:280px}
   .about h1{font-size:26px;line-height:30px}
   .personal-info{width:280px}
+  .about{width:280px}
   .personal-info span{width:200px}
   .menu{width:100%;padding:0}
   .tabs{left:0;right:0;width:100%;justify-content:space-around}
   .tabs button{width:75px;font-size:13px}
   .tabs button svg{width:34px;height:34px}
-  .panel{padding:20px 12px}
+  .panel{--py:20px;padding-left:12px;padding-right:12px}
     .download{width:100%;margin-left:0;border-radius:4px}
 }
 @media print{
@@ -260,17 +271,57 @@ footer{height:20px;margin-top:20px}
 (function(){
   var views=["profile","resume","contact"];
 
-  // Tabs: move the raised tab, slide in the matching panel
-  function show(v){
+  // Tabs: the open panel accordion-closes first, then the chosen one accordion-opens
+  var token=0;
+
+  // Height of a panel's content, measured without playing its open animation
+  function contentHeight(p){
+    p.style.animation="none";
+    p.classList.add("on");
+    var h=p.scrollHeight;
+    p.classList.remove("on");
+    p.style.animation="";
+    return h;
+  }
+
+  function show(v,instant){
     if(views.indexOf(v)<0) v="profile";
+    var my=++token;
+    var panels=views.map(function(n){return document.getElementById(n);});
+    var target=document.getElementById(v);
+
     views.forEach(function(n){
-      var panel=document.getElementById(n);
-      var tab=document.getElementById("t-"+n);
       var on=n===v;
-      panel.classList.toggle("on",on);
+      var tab=document.getElementById("t-"+n);
       tab.setAttribute("aria-selected",String(on));
       tab.tabIndex=on?0:-1;
     });
+
+    // Clicking the tab that is already open does nothing
+    if(target.classList.contains("on") && !panels.some(function(p){return p!==target && p.classList.contains("on");})) return;
+
+    // cancel any close still running
+    panels.forEach(function(p){ p.classList.remove("leaving"); });
+
+    var out=panels.filter(function(p){return p!==target && p.classList.contains("on");});
+    // measure the open panels while they are still open
+    out.forEach(function(p){ p.style.setProperty("--h",p.scrollHeight+"px"); });
+    panels.forEach(function(p){ if(p!==target) p.classList.remove("on"); });
+    target.style.setProperty("--h",contentHeight(target)+"px");
+
+    if(instant || !out.length){
+      target.classList.add("on");
+      return;
+    }
+
+    // Any section collapses in 1500ms; the new one then opens in 500ms
+    var closeMs=1400;
+    out.forEach(function(p){ p.classList.add("leaving"); });
+    setTimeout(function(){
+      if(my!==token) return;
+      out.forEach(function(p){ p.classList.remove("leaving"); });
+      target.classList.add("on");
+    },closeMs);
   }
   document.querySelectorAll("[data-view]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -280,7 +331,7 @@ footer{height:20px;margin-top:20px}
     });
   });
   window.addEventListener("hashchange",function(){show(location.hash.slice(1));});
-  show(location.hash.slice(1));
+  show(location.hash.slice(1),true);
 
   // Skill dots: fill `data-rat` dots out of 7, staggered
   document.querySelectorAll(".rating").forEach(function(r){
